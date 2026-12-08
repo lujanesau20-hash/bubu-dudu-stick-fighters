@@ -9,6 +9,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#4fb3f6">
   <title>Bubu & Dudu: Stick Fighters</title>
+  <!-- Juego instalable (v1.25): manifest, íconos y service worker (sw.js, se registra en js/app/instalable.js) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="iconos/icono-192.png">
+  <link rel="apple-touch-icon" href="iconos/icono-192.png">
   <script>
     // =====================================================================
     // VERSIÓN DEL JUEGO: cámbiala en CADA actualización.
@@ -19,8 +23,8 @@
     //   ?v=... a todos los archivos (JS, CSS e imágenes de los personajes) para que
     //   los celulares bajen los nuevos y no usen copias viejas.
     // =====================================================================
-    var VERSION_VISIBLE = '1.24';
-    var VERSION_JUEGO = '2026.11.26-v' + VERSION_VISIBLE;
+    var VERSION_VISIBLE = '1.25';
+    var VERSION_JUEGO = '2026.12.08-v' + VERSION_VISIBLE;
     document.write('<link rel="stylesheet" href="css/estilo.css?v=' + VERSION_JUEGO + '">');
   </script>
 </head>
@@ -35,6 +39,8 @@
     <button id="btn-pausa" class="oculto" aria-label="Pausa">Pausa</button>
     <!-- Icono de pantalla completa (debajo de "Pausa") -->
     <button id="btn-pantalla" class="oculto" aria-label="Pantalla completa" title="Pantalla completa (F)"></button>
+    <!-- Aviso mientras bajan los scripts (lo quita js/app/precarga.js) -->
+    <div id="precarga-inicial"><p>Cargando Bubu y Dudu…</p><div class="barra-carga"><div></div></div></div>
     <!-- Aviso para girar el celular -->
     <div id="girar"><div>📱↻<p>Gira el teléfono para jugar</p></div></div>
   </div>
@@ -93,6 +99,10 @@
         'js/ui/menu_enlinea.js',
         'js/ui/pausa.js',             // botón y menús de pausa
         'js/ui/depuracion.js',        // panel de depuración (F3 o 5 toques en la esquina)
+        // App: instalable sin internet (web), barra de precarga y ajustes de la app de Android (v1.25)
+        'js/app/instalable.js',
+        'js/app/precarga.js',
+        'js/app/android.js',
         // Arranque
         'js/main.js',
       ];

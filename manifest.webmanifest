@@ -1,0 +1,21 @@
+{
+  "name": "Bubu y Dudu",
+  "short_name": "Bubu y Dudu",
+  "description": "Bubu y Dudu: Stick Fighters. Juego de peleas para uno o dos jugadores.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#1a1a2e",
+  "theme_color": "#4fb3f6",
+  "lang": "es",
+  "categories": ["games"],
+  "icons": [
+    { "src": "iconos/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "iconos/icono-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "iconos/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

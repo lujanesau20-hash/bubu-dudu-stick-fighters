@@ -1,10 +1,10 @@
 # Estado del juego: Bubu & Dudu — Stick Fighters
 
-Documento para entender el proyecto sin haberlo visto antes. Describe cómo está el juego **hoy** (última tarea: básico con 12 de daño — sección 40; antes: pruebas de los controles nuevos — 39, combos nuevos — 38, controles estilo Mobile Legends — 37; enemigos, espada rápida, menú nuevo y modo infinito — 31 a 36). **Versión actual: `v1.24`** (`VERSION_VISIBLE` en `index.html`; versión técnica `2026.11.26-v1.24`). Historial corto en `CAMBIOS.md`.
+Documento para entender el proyecto sin haberlo visto antes. Describe cómo está el juego **hoy** (última tarea: app instalable y sin internet — sección 41; antes: básico con 12 de daño — 40; antes: pruebas de los controles nuevos — 39, combos nuevos — 38, controles estilo Mobile Legends — 37; enemigos, espada rápida, menú nuevo y modo infinito — 31 a 36). **Versión actual: `v1.25`** (`VERSION_VISIBLE` en `index.html`; versión técnica `2026.12.08-v1.25`). Historial corto en `CAMBIOS.md`.
 
 - **Jugar en línea (web pública):** https://lujanesau20-hash.github.io/bubu-dudu-stick-fighters/
 - **Repositorio:** https://github.com/lujanesau20-hash/bubu-dudu-stick-fighters
-- **Copias de seguridad (etiquetas de git):** `respaldo-antes-tramos`, `respaldo-antes-pausa`, `respaldo-antes-red-ui`, `respaldo-antes-turn`, `respaldo-antes-rendimiento`, `respaldo-antes-reloj-red`, `respaldo-antes-personajes-version`, `respaldo-antes-versus-enlinea`, `respaldo-antes-mejoras-tienda`, `respaldo-antes-cataclismo-radio`, `respaldo-antes-sin-retroceso-combos`, `respaldo-antes-h3-sin-retroceso`, `respaldo-antes-recuperar-animacion`, `respaldo-antes-esferas-mana`, `respaldo-antes-danio-tramo`, `respaldo-antes-diez-niveles`, `respaldo-antes-vida-mundos`, `respaldo-antes-robo-10`, `respaldo-antes-enemigos-rapidos`, `respaldo-antes-espada-rapida`, `respaldo-antes-menu-nuevo`, `respaldo-antes-modo-infinito`, `respaldo-antes-animacion-enemigos`, `respaldo-antes-controles-ml`, `respaldo-antes-combos-nuevos`, `respaldo-antes-basico-12`
+- **Copias de seguridad (etiquetas de git):** `respaldo-antes-tramos`, `respaldo-antes-pausa`, `respaldo-antes-red-ui`, `respaldo-antes-turn`, `respaldo-antes-rendimiento`, `respaldo-antes-reloj-red`, `respaldo-antes-personajes-version`, `respaldo-antes-versus-enlinea`, `respaldo-antes-mejoras-tienda`, `respaldo-antes-cataclismo-radio`, `respaldo-antes-sin-retroceso-combos`, `respaldo-antes-h3-sin-retroceso`, `respaldo-antes-recuperar-animacion`, `respaldo-antes-esferas-mana`, `respaldo-antes-danio-tramo`, `respaldo-antes-diez-niveles`, `respaldo-antes-vida-mundos`, `respaldo-antes-robo-10`, `respaldo-antes-enemigos-rapidos`, `respaldo-antes-espada-rapida`, `respaldo-antes-menu-nuevo`, `respaldo-antes-modo-infinito`, `respaldo-antes-animacion-enemigos`, `respaldo-antes-controles-ml`, `respaldo-antes-combos-nuevos`, `respaldo-antes-basico-12`, `respaldo-antes-app-android`
 
 ---
 
@@ -2086,3 +2086,20 @@ Respaldo: etiqueta `respaldo-antes-basico-12`. Es la propuesta 1 de la sección 
   | Jungla 5 | 3 de 3 | 6,9 | — |
 
   Los niveles duran casi lo mismo, porque el bot pelea sobre todo con H1, H3, H4 y los combos.
+
+---
+
+## 41. Juego instalable, sin internet y con barra de precarga (v1.25)
+
+Respaldo: etiqueta `respaldo-antes-app-android`. Primera fase de la app de Android. No cambia cómo se juega.
+
+- **`manifest.webmanifest`**: nombre "Bubu y Dudu", pantalla completa, horizontal, colores del juego, íconos 192 y 512 (normales y "maskable").
+- **`iconos/`**: Bubu delante y Dudu detrás sobre fondo celeste, recortados del primer cuadro de "reposo" de las hojas actuales. Se regeneran con `python herramientas/crear_iconos.py` (también crea los íconos de Android si existe `android/`).
+- **`sw.js`** (service worker): la caché se llama `bubududu-<VERSION_JUEGO>`. Al subir una versión nueva se crea otra caché y la vieja se borra sola. La página se pide primero a internet (espera máx. 4 s) y si no hay, se usa la guardada; los archivos se sirven de la caché. **No guarda nada del modo en línea** (PeerJS 0.peerjs.com, Worker TURN, WebRTC); solo el archivo de la librería PeerJS de cdnjs, para que el juego arranque sin internet.
+- **`js/app/instalable.js`**: registra `sw.js?v=<VERSION_JUEGO>` (no en la app de Android ni con doble clic) y, al terminar de cargar, le manda la lista de archivos usados para guardarlos.
+- **`js/app/precarga.js`**: la primera pantalla "Cargando…" muestra una barra con porcentaje real ("Preparando a Bubu y Dudu… 45%") mientras se descargan y decodifican las hojas; el menú sale cuando todo está listo (las hojas ya se decodificaban y precalentaban antes). Antes de eso, `index.html` muestra "Cargando Bubu y Dudu…" mientras bajan los scripts. No agrega descargas.
+- **`js/app/android.js`**: `botonAtrasApp()` para el botón atrás de la app (jugando → pausa; en pausa local → continuar; en un menú → su "Atrás"; menú principal → minimizar) y desbloqueo del audio con el primer toque (`audioJuego()`; el juego todavía no tiene sonidos). En la web no cambia nada.
+
+**Pruebas (celular emulado 844×390):** menú en ~3 s la primera vez; la caché guardó 74 archivos (21 hojas de celular, PeerJS y el fondo de la Jungla). **Sin conexión:** el menú abre en 0,4 s y un nivel solitario se juega sin errores. Chrome no marca ningún error de instalabilidad (`Page.getInstallabilityErrors` vacío), o sea, ofrece "Instalar app".
+
+**Cómo probarlo:** abrir la web en Chrome del celular → menú ⋮ → "Instalar app" (o "Agregar a pantalla principal"). Abrirla una vez con internet; después funciona en modo avión (el modo en línea, claro, necesita internet).
