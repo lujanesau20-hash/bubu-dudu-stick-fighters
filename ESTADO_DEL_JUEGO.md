@@ -1,6 +1,6 @@
 # Estado del juego: Bubu & Dudu — Stick Fighters
 
-Documento para entender el proyecto sin haberlo visto antes. Describe cómo está el juego **hoy** (última tarea: app de Android con Capacitor — sección 42; antes: app instalable y sin internet — 41, básico con 12 de daño — 40; antes: pruebas de los controles nuevos — 39, combos nuevos — 38, controles estilo Mobile Legends — 37; enemigos, espada rápida, menú nuevo y modo infinito — 31 a 36). **Versión actual: `v1.26`** (`VERSION_VISIBLE` en `index.html`; versión técnica `2026.12.08-v1.26`). Historial corto en `CAMBIOS.md`.
+Documento para entender el proyecto sin haberlo visto antes. Describe cómo está el juego **hoy** (última tarea: el APK se construye en GitHub — sección 43; antes: app de Android con Capacitor — 42, app instalable y sin internet — 41, básico con 12 de daño — 40; antes: pruebas de los controles nuevos — 39, combos nuevos — 38, controles estilo Mobile Legends — 37; enemigos, espada rápida, menú nuevo y modo infinito — 31 a 36). **Versión actual: `v1.27`** (`VERSION_VISIBLE` en `index.html`; versión técnica `2026.12.08-v1.27`). Historial corto en `CAMBIOS.md`.
 
 - **Jugar en línea (web pública):** https://lujanesau20-hash.github.io/bubu-dudu-stick-fighters/
 - **Repositorio:** https://github.com/lujanesau20-hash/bubu-dudu-stick-fighters
@@ -2127,3 +2127,20 @@ Segunda fase de la app. Los archivos del juego van **dentro** de la app (no carg
   - "Compartir enlace" de una sala, dentro de la app, comparte el enlace de la web (`RED_CONFIG.urlWeb` en `config/red.js`), no `https://localhost`.
 
 **Pruebas:** `www/` abierta en el navegador simulando la app (celular 844×390): sin service worker, hojas de celular sin errores, ninguna hoja grande pedida, `v1.26` en la portada, atrás en el menú principal → minimizar, atrás jugando → pausa. **No probado aquí:** la app real en un celular (la laptop tiene Java 17 y Capacitor 9 pide Java 21; el APK se construye en GitHub, sección 43).
+
+---
+
+## 43. El APK se construye solo en GitHub (v1.27)
+
+Tercera fase de la app. No hace falta Android Studio ni Java 21 en la laptop.
+
+- **`.github/workflows/apk-android.yml`** ("Construir APK de Android"). Se ejecuta:
+  - **a mano:** pestaña *Actions* → "Construir APK de Android" → *Run workflow*;
+  - **al subir una etiqueta** `v…` (ej. `git tag v1.27` + `git push origin v1.27`): además crea una *Release* pública con el APK.
+- Pasos: Node 24 → Java 21 (Temurin) → SDK de Android (`android-actions/setup-android`) → `npm ci` → `npm run app` → `./gradlew assembleDebug`.
+- Resultado en *Artifacts*: **`BubuyDudu-v<versión>-prueba`** (zip con `BubuyDudu-v<versión>-prueba.apk`), guardado 90 días.
+- **Llave de depuración fija:** `android/app/debug.keystore` (contraseña estándar `android`, no es secreta). Sin ella GitHub crea otra llave en cada ejecución y cada APK nuevo obliga a desinstalar el anterior (y se pierde el avance).
+- Si existen los secretos de la llave (sección 44), también deja **`BubuyDudu-v<versión>-firmado-googleplay`** (APK firmado + `.aab`).
+- `android/gradlew` se guarda con finales de línea de Linux y permiso de ejecución (`.gitattributes`).
+- **Permiso necesario:** para subir archivos de `.github/workflows/` la sesión de GitHub CLI de la laptop necesita el permiso `workflow` (`gh auth refresh -h github.com -s workflow`, se autoriza una vez en el navegador).
+- Paso a paso para descargar e instalar: `COMO_ACTUALIZAR.md`.

@@ -1,0 +1,122 @@
+# =====================================================================
+# CONSTRUIR LA APP DE ANDROID EN GITHUB (sin Android Studio)
+# Cuándo se ejecuta:
+#   - A mano: pestaña "Actions" -> "Construir APK de Android" -> botón "Run workflow".
+#   - Al subir una etiqueta de versión (ej. v1.26): además crea una "Release" con el APK.
+# Qué deja:
+#   - APK de PRUEBA (debug): se instala directo en cualquier celular, sin Google Play.
+#   - Si existen los secretos de la llave (Fase 4): APK y AAB firmados para Google Play.
+# Todo se descarga al final de la ejecución, en "Artifacts".
+# Explicación paso a paso para Luján: COMO_ACTUALIZAR.md
+# =====================================================================
+name: Construir APK de Android
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write   # para crear la Release al subir una etiqueta
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TIENE_LLAVE: ${{ secrets.BUBU_LLAVE_BASE64 != '' }}
+    steps:
+      - name: Bajar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Instalar el SDK de Android
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar Capacitor
+        run: npm ci --no-audit --no-fund
+
+      - name: Copiar el juego dentro de la app
+        run: npm run app
+
+      - name: Versión del juego
+        id: version
+        run: |
+          V=$(grep -oP "VERSION_VISIBLE = '\K[0-9.]+" index.html)
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+          echo "Versión del juego: v$V"
+
+      - name: Construir el APK de prueba (debug)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Poner nombre al APK de prueba
+        run: |
+          mkdir -p salida
+          cp android/app/build/outputs/apk/debug/app-debug.apk "salida/BubuyDudu-v${{ steps.version.outputs.v }}-prueba.apk"
+          ls -la salida
+
+      - name: Guardar el APK de prueba (Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: BubuyDudu-v${{ steps.version.outputs.v }}-prueba
+          path: salida/BubuyDudu-v${{ steps.version.outputs.v }}-prueba.apk
+          retention-days: 90
+
+      # ---------- Fase 4: versión firmada para Google Play (solo si existen los secretos) ----------
+      - name: Preparar la llave de firma
+        if: env.TIENE_LLAVE == 'true'
+        run: echo "${{ secrets.BUBU_LLAVE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/llave-bubududu.jks"
+
+      - name: Construir APK y AAB firmados (release)
+        if: env.TIENE_LLAVE == 'true'
+        working-directory: android
+        env:
+          BUBU_LLAVE_ARCHIVO: ${{ runner.temp }}/llave-bubududu.jks
+          BUBU_LLAVE_CLAVE: ${{ secrets.BUBU_LLAVE_CLAVE }}
+          BUBU_LLAVE_ALIAS: ${{ secrets.BUBU_LLAVE_ALIAS }}
+        run: |
+          ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk "../salida/BubuyDudu-v${{ steps.version.outputs.v }}-firmado.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "../salida/BubuyDudu-v${{ steps.version.outputs.v }}-googleplay.aab"
+
+      - name: Guardar APK y AAB firmados (Artifacts)
+        if: env.TIENE_LLAVE == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: BubuyDudu-v${{ steps.version.outputs.v }}-firmado-googleplay
+          path: |
+            salida/*-firmado.apk
+            salida/*-googleplay.aab
+          retention-days: 90
+
+      - name: Borrar la llave del servidor
+        if: always()
+        run: rm -f "$RUNNER_TEMP/llave-bubududu.jks"
+
+      # ---------- Al subir una etiqueta (ej. v1.26): Release pública con el APK ----------
+      - name: Crear la Release con el APK
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Bubu y Dudu ${{ github.ref_name }}
+          body: |
+            APK de la app de Android. Descarga **BubuyDudu-v${{ steps.version.outputs.v }}-prueba.apk** y ábrelo en el celular
+            (hay que permitir "instalar apps de origen desconocido"). Pasos en COMO_ACTUALIZAR.md.
+          files: |
+            salida/*-prueba.apk
+            salida/*-firmado.apk
