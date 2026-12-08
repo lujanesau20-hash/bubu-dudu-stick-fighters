@@ -1,0 +1,15 @@
+{
+  "name": "bubu-dudu-stick-fighters",
+  "version": "1.26.0",
+  "private": true,
+  "description": "Bubu y Dudu: Stick Fighters. App de Android hecha con Capacitor (los archivos del juego van dentro de la app).",
+  "scripts": {
+    "preparar": "node herramientas/preparar_app.js",
+    "app": "node herramientas/preparar_app.js && npx cap sync android"
+  },
+  "devDependencies": {
+    "@capacitor/android": "9.1.1",
+    "@capacitor/cli": "9.1.1",
+    "@capacitor/core": "9.1.1"
+  }
+}

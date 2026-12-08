@@ -32,7 +32,9 @@ Object.assign(Menus, {
   },
 
   enLineaEsperando(codigo, nota = '') {
-    const enlace = location.origin + location.pathname + '?sala=' + codigo;
+    // En la app de Android la página es https://localhost: se comparte el enlace de la web (RED_CONFIG.urlWeb)
+    const enApp = typeof Instalable !== 'undefined' && Instalable.esApp() && RED_CONFIG.urlWeb;
+    const enlace = (enApp ? RED_CONFIG.urlWeb : location.origin + location.pathname) + '?sala=' + codigo;
     this.mostrarHTML(`
       <div class="panel panel-enlinea">
         <h2>Tu sala</h2>

@@ -10,4 +10,6 @@ preview_urls = false
 
 [vars]
 # Direcciones (origen) desde las que el juego puede pedir credenciales. Separadas por comas.
-ORIGENES_PERMITIDOS = "https://lujanesau20-hash.github.io"
+#  - https://lujanesau20-hash.github.io : la web (GitHub Pages)
+#  - https://localhost                  : la app de Android (Capacitor sirve el juego desde ahí)
+ORIGENES_PERMITIDOS = "https://lujanesau20-hash.github.io,https://localhost"

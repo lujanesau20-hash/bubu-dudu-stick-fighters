@@ -15,6 +15,11 @@
      COMO_ACTUALIZAR.md).
    ===================================================================== */
 
+// Dentro de la app: usar siempre las hojas de celular (la app solo lleva esas; ver herramientas/preparar_app.js)
+if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && typeof PERSONAJES !== 'undefined') {
+  PERSONAJES.esCelular = () => true;
+}
+
 // Devuelve 'ok' si el juego usó el botón atrás, o 'salir' si la app debe minimizarse
 window.botonAtrasApp = function () {
   try {
@@ -31,6 +36,8 @@ window.botonAtrasApp = function () {
     const atras = pantallas && !pantallas.classList.contains('oculto') && pantallas.querySelector('[data-atras]');
     if (atras) { atras.click(); return 'ok'; }
     if (Juego.estado === 'fin') { Juego.irAlMenu(); return 'ok'; }
+    // En una sala en línea no se minimiza (la conexión podría cortarse): se usan sus botones
+    if (enLinea) return 'ok';
     return 'salir'; // menú principal
   } catch (e) {
     console.warn('botonAtrasApp:', e);

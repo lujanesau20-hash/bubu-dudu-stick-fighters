@@ -1,0 +1,5 @@
+# El script de Gradle debe tener finales de línea de Linux (lo usa GitHub Actions)
+android/gradlew text eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jar binary

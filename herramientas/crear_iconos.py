@@ -106,3 +106,15 @@ if os.path.isdir(res):
         # Ícono adaptable (Android 8+): solo las caras; el fondo celeste va en ic_launcher_background
         tf = int(108 * f)
         guardar(icono(tf, 0.62, False, fondo_transparente=True, abajo=None), os.path.join(carpeta, 'ic_launcher_foreground.png'))
+
+    # Pantalla al abrir la app (splash): fondo oscuro del juego con el ícono al centro
+    for carpeta in sorted(os.listdir(res)):
+        ruta = os.path.join(res, carpeta, 'splash.png')
+        if not carpeta.startswith('drawable') or not os.path.isfile(ruta):
+            continue
+        ancho, alto = Image.open(ruta).size
+        s = Image.new('RGBA', (ancho, alto), (26, 26, 46, 255))
+        t = int(min(ancho, alto) * 0.42)
+        ic = icono(t, 0.94, True, abajo=0.0)
+        s.alpha_composite(ic, ((ancho - t) // 2, (alto - t) // 2))
+        guardar(s.convert('RGB'), ruta)

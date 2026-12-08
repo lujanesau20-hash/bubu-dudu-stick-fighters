@@ -1,6 +1,6 @@
 # Estado del juego: Bubu & Dudu — Stick Fighters
 
-Documento para entender el proyecto sin haberlo visto antes. Describe cómo está el juego **hoy** (última tarea: app instalable y sin internet — sección 41; antes: básico con 12 de daño — 40; antes: pruebas de los controles nuevos — 39, combos nuevos — 38, controles estilo Mobile Legends — 37; enemigos, espada rápida, menú nuevo y modo infinito — 31 a 36). **Versión actual: `v1.25`** (`VERSION_VISIBLE` en `index.html`; versión técnica `2026.12.08-v1.25`). Historial corto en `CAMBIOS.md`.
+Documento para entender el proyecto sin haberlo visto antes. Describe cómo está el juego **hoy** (última tarea: app de Android con Capacitor — sección 42; antes: app instalable y sin internet — 41, básico con 12 de daño — 40; antes: pruebas de los controles nuevos — 39, combos nuevos — 38, controles estilo Mobile Legends — 37; enemigos, espada rápida, menú nuevo y modo infinito — 31 a 36). **Versión actual: `v1.26`** (`VERSION_VISIBLE` en `index.html`; versión técnica `2026.12.08-v1.26`). Historial corto en `CAMBIOS.md`.
 
 - **Jugar en línea (web pública):** https://lujanesau20-hash.github.io/bubu-dudu-stick-fighters/
 - **Repositorio:** https://github.com/lujanesau20-hash/bubu-dudu-stick-fighters
@@ -2103,3 +2103,27 @@ Respaldo: etiqueta `respaldo-antes-app-android`. Primera fase de la app de Andro
 **Pruebas (celular emulado 844×390):** menú en ~3 s la primera vez; la caché guardó 74 archivos (21 hojas de celular, PeerJS y el fondo de la Jungla). **Sin conexión:** el menú abre en 0,4 s y un nivel solitario se juega sin errores. Chrome no marca ningún error de instalabilidad (`Page.getInstallabilityErrors` vacío), o sea, ofrece "Instalar app".
 
 **Cómo probarlo:** abrir la web en Chrome del celular → menú ⋮ → "Instalar app" (o "Agregar a pantalla principal"). Abrirla una vez con internet; después funciona en modo avión (el modo en línea, claro, necesita internet).
+
+---
+
+## 42. App de Android con Capacitor (v1.26)
+
+Segunda fase de la app. Los archivos del juego van **dentro** de la app (no carga la web por internet). No cambia cómo se juega.
+
+- **`package.json`** + **`package-lock.json`**: Capacitor 9.1.1 (`@capacitor/core`, `cli`, `android`). `npm install` crea `node_modules/` (~29 MB, no se sube).
+- **`capacitor.config.json`**: app **"Bubu y Dudu"**, paquete **`com.lujan.bubududu`**, carpeta web `www/`, esquema `https` (la app sirve el juego desde `https://localhost`). `SystemBars`: barras escondidas y sin manejo de márgenes (lo hace `MainActivity`).
+- **`herramientas/preparar_app.js`** (`npm run preparar`): copia a `www/` solo lo necesario (≈75 archivos, 5 MB): `index.html`, `manifest`, `css/`, `config/`, `iconos/`, `js/` y las hojas de **celular** (`assets/personajes/movil/`). No copia `prueba-personajes.html`, `_archivo_viejo/`, `enemigos_nuevos/`, los `.md`, `node_modules/`, `herramientas/`, `turn-worker/`, `sw.js`, las hojas originales ni las hojas grandes de PC. **De `js/prueba/` sí copia 3 archivos** (`animaciones.js`, `cuadros_datos.js`, `cuadros.js`), porque `index.html` los carga: definen las hojas de sprites; sin ellos Bubu y Dudu no se dibujan. Comprueba al final que no falte nada de lo que carga `index.html`.
+- **`npm run app`**: `preparar` + `npx cap sync android` (copia `www/` a `android/app/src/main/assets/public/`, que no se sube).
+- **`android/`**: proyecto de Android generado por Capacitor, con estos cambios:
+  - `MainActivity.java`: modo inmersivo (sin barras; deslizando desde el borde aparecen un momento), **pantalla siempre encendida**, margen solo en la **zona de la cámara/muesca** (fondo oscuro del juego) y **botón atrás** → `window.botonAtrasApp()`.
+  - `AndroidManifest.xml`: `screenOrientation="sensorLandscape"` (siempre horizontal, en los dos sentidos).
+  - `app/build.gradle`: `versionName` = `VERSION_VISIBLE` de `index.html` y `versionCode` = ×100 (v1.26 → 126); firma de "release" desde variables de entorno (Fase 4).
+  - Íconos (`mipmap-*`, adaptable con fondo celeste) y pantalla de inicio (`splash.png`) creados con `python herramientas/crear_iconos.py`. Colores en `res/values/colores_juego.xml`.
+- **`js/app/android.js`**: en la app usa siempre las hojas de celular; botón atrás: jugando → pausa (el invitado en línea la pide), en pausa local → continuar, en un menú → su "Atrás", en una sala en línea → nada, en el menú principal → la app se **minimiza** (no se cierra). Audio desbloqueado con el primer toque (el juego aún no tiene sonidos).
+- **Versión en la portada:** la misma `v1.26` de la web (esquina del menú).
+- **En línea dentro de la app:**
+  - PeerJS (`0.peerjs.com`) acepta cualquier origen (`Access-Control-Allow-Origin: *`): funciona igual.
+  - El **Worker TURN** respondía **403** al origen de la app (`https://localhost`). Se agregó ese origen en `turn-worker/wrangler.toml` (`ORIGENES_PERMITIDOS = "https://lujanesau20-hash.github.io,https://localhost"`). **Hay que aplicarlo en Cloudflare** (ver `turn-worker/README.md`, sección "Permitir la app de Android"). Mientras no se haga, la app juega en línea solo con STUN (igual que antes de tener TURN). La web no cambia.
+  - "Compartir enlace" de una sala, dentro de la app, comparte el enlace de la web (`RED_CONFIG.urlWeb` en `config/red.js`), no `https://localhost`.
+
+**Pruebas:** `www/` abierta en el navegador simulando la app (celular 844×390): sin service worker, hojas de celular sin errores, ninguna hoja grande pedida, `v1.26` en la portada, atrás en el menú principal → minimizar, atrás jugando → pausa. **No probado aquí:** la app real en un celular (la laptop tiene Java 17 y Capacitor 9 pide Java 21; el APK se construye en GitHub, sección 43).

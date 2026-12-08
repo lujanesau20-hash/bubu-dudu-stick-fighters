@@ -1,0 +1,77 @@
+apply plugin: 'com.android.application'
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+
+// Versión de la app = VERSION_VISIBLE de index.html (ej. '1.25' -> versionName "1.25", versionCode 125).
+// Así cada versión del juego da un número mayor y Android acepta la actualización.
+def versionJuego = {
+    def html = rootProject.file('../index.html').getText('UTF-8')
+    def m = html =~ /VERSION_VISIBLE = '([0-9.]+)'/
+    return m.find() ? m.group(1) : '1.0'
+}()
+def codigoVersion = Math.round(Double.parseDouble(versionJuego) * 100) as int
+
+// Firma para Google Play (Fase 4): la llave NO está en el repositorio. GitHub Actions la
+// escribe desde los secretos y pasa estas variables. Sin ellas, la versión "release" no se firma.
+def llave = System.getenv('BUBU_LLAVE_ARCHIVO')
+
+android {
+    namespace = "com.lujan.bubududu"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.lujan.bubududu"
+        minSdkVersion rootProject.ext.minSdkVersion
+        versionCode codigoVersion
+        versionName versionJuego
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        if (llave) {
+            release {
+                storeFile file(llave)
+                storePassword System.getenv('BUBU_LLAVE_CLAVE')
+                keyAlias System.getenv('BUBU_LLAVE_ALIAS')
+                keyPassword System.getenv('BUBU_LLAVE_CLAVE_ALIAS') ?: System.getenv('BUBU_LLAVE_CLAVE')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (llave) signingConfig signingConfigs.release
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

@@ -7,3 +7,12 @@
 .env.*
 .wrangler/
 node_modules/
+
+# App de Android: archivos generados (se crean con "npm run app"; nunca subir)
+www/
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+*.keystore
+*.jks

@@ -5,6 +5,9 @@
 const RED_CONFIG = {
   // Prefijo propio para que los IDs de sala no choquen con otras apps
   prefijoSala: 'bubududu-',
+
+  // Dirección pública del juego: la app de Android la usa para "Compartir enlace" de una sala
+  urlWeb: 'https://lujanesau20-hash.github.io/bubu-dudu-stick-fighters/',
   digitosCodigo: 4,
 
   // Servidor de emparejamiento: el público y gratuito de PeerJS (0.peerjs.com).
