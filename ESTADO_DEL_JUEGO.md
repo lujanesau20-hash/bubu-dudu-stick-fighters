@@ -1,6 +1,6 @@
 # Estado del juego: Bubu & Dudu — Stick Fighters
 
-Documento para entender el proyecto sin haberlo visto antes. Describe cómo está el juego **hoy** (última tarea: el APK se construye en GitHub — sección 43; antes: app de Android con Capacitor — 42, app instalable y sin internet — 41, básico con 12 de daño — 40; antes: pruebas de los controles nuevos — 39, combos nuevos — 38, controles estilo Mobile Legends — 37; enemigos, espada rápida, menú nuevo y modo infinito — 31 a 36). **Versión actual: `v1.27`** (`VERSION_VISIBLE` en `index.html`; versión técnica `2026.12.08-v1.27`). Historial corto en `CAMBIOS.md`.
+Documento para entender el proyecto sin haberlo visto antes. Describe cómo está el juego **hoy** (última tarea: versión firmada para Google Play — sección 44; antes: el APK se construye en GitHub — 43, app de Android con Capacitor — 42, app instalable y sin internet — 41, básico con 12 de daño — 40; antes: pruebas de los controles nuevos — 39, combos nuevos — 38, controles estilo Mobile Legends — 37; enemigos, espada rápida, menú nuevo y modo infinito — 31 a 36). **Versión actual: `v1.28`** (`VERSION_VISIBLE` en `index.html`; versión técnica `2026.12.08-v1.28`). Historial corto en `CAMBIOS.md`.
 
 - **Jugar en línea (web pública):** https://lujanesau20-hash.github.io/bubu-dudu-stick-fighters/
 - **Repositorio:** https://github.com/lujanesau20-hash/bubu-dudu-stick-fighters
@@ -2144,3 +2144,24 @@ Tercera fase de la app. No hace falta Android Studio ni Java 21 en la laptop.
 - `android/gradlew` se guarda con finales de línea de Linux y permiso de ejecución (`.gitattributes`).
 - **Permiso necesario:** para subir archivos de `.github/workflows/` la sesión de GitHub CLI de la laptop necesita el permiso `workflow` (`gh auth refresh -h github.com -s workflow`, se autoriza una vez en el navegador).
 - Paso a paso para descargar e instalar: `COMO_ACTUALIZAR.md`.
+
+---
+
+## 44. Versión firmada para Google Play (v1.28) — lista, NO publicada
+
+Cuarta fase de la app.
+
+- **Llave de firma** creada con `keytool` (Java 17 de la laptop): RSA 4096, válida ~27 años, alias `bubududu`, contraseña al azar.
+  Está **fuera del repositorio**, en `Documentos\BubuyDudu_LLAVE_FIRMA\` (`llave-bubududu.jks`, `CONTRASENA_LLAVE.txt`, `BUBU_LLAVE_BASE64.txt`).
+  `.gitignore` ignora `*.jks` y `*.keystore` (menos la llave de depuración). **Hacer 2 copias** (pendrive y Google Drive): sin ella no se puede actualizar la app en Google Play.
+- **Secretos de GitHub** (los agrega Luján a mano, pasos en `COMO_ACTUALIZAR.md`): `BUBU_LLAVE_BASE64`, `BUBU_LLAVE_CLAVE`, `BUBU_LLAVE_ALIAS`.
+  Con ellos, el flujo de la sección 43 arma también `assembleRelease` y `bundleRelease` → artefacto **`BubuyDudu-v<versión>-firmado-googleplay`** con `…-firmado.apk` y **`…-googleplay.aab`**. La llave se escribe en una carpeta temporal del servidor y se borra al terminar.
+- `android/app/build.gradle` firma "release" solo si recibe `BUBU_LLAVE_ARCHIVO`, `BUBU_LLAVE_CLAVE` y `BUBU_LLAVE_ALIAS`. `versionCode` = versión × 100 (debe subir siempre para Google Play).
+- Si un día no hubiera Java para crear una llave: Google Play puede generarla ("Firma de apps de Google Play") y solo se le sube una llave de *carga*.
+
+**Lo que falta para publicar en Google Play:**
+1. Cuenta de desarrollador de Google Play: **25 USD** (pago único) y verificación de identidad.
+2. **Prueba cerrada con al menos 12 testers durante 14 días seguidos** (obligatorio para cuentas personales nuevas antes de pasar a producción).
+3. **Política de privacidad** simple en una página web (puede ser una página más en GitHub Pages): el juego guarda el avance solo en el celular y el modo en línea conecta dos dispositivos directamente; no se recogen datos personales.
+4. Ficha de la tienda: descripción corta y larga, **capturas** (mín. 2, horizontales), **ícono 512×512** (`iconos/icono-512.png`), gráfico destacado 1024×500, clasificación de contenido (cuestionario) y "Seguridad de los datos".
+5. Subir el `.aab` firmado (artefacto de la sección 43) a la pista de prueba cerrada.
