@@ -1,6 +1,6 @@
 # Estado del juego: Bubu & Dudu — Stick Fighters
 
-Documento para entender el proyecto sin haberlo visto antes. Describe cómo está el juego **hoy** (última tarea: versión firmada para Google Play — sección 44; antes: el APK se construye en GitHub — 43, app de Android con Capacitor — 42, app instalable y sin internet — 41, básico con 12 de daño — 40; antes: pruebas de los controles nuevos — 39, combos nuevos — 38, controles estilo Mobile Legends — 37; enemigos, espada rápida, menú nuevo y modo infinito — 31 a 36). **Versión actual: `v1.28`** (`VERSION_VISIBLE` en `index.html`; versión técnica `2026.12.08-v1.28`). Historial corto en `CAMBIOS.md`.
+Documento para entender el proyecto sin haberlo visto antes. Describe cómo está el juego **hoy** (última tarea: documentos y APK de prueba — sección 45; antes: versión firmada para Google Play — 44, el APK se construye en GitHub — 43, app de Android con Capacitor — 42, app instalable y sin internet — 41, básico con 12 de daño — 40, pruebas de los controles nuevos — 39, combos nuevos — 38, controles estilo Mobile Legends — 37; enemigos, espada rápida, menú nuevo y modo infinito — 31 a 36). **Versión actual: `v1.29`** (`VERSION_VISIBLE` en `index.html`; versión técnica `2026.12.08-v1.29`). **App de Android:** secciones 41 a 45, `COMO_ACTUALIZAR.md` y `RESUMEN_PARA_CHAT.md`. Historial corto en `CAMBIOS.md`.
 
 - **Jugar en línea (web pública):** https://lujanesau20-hash.github.io/bubu-dudu-stick-fighters/
 - **Repositorio:** https://github.com/lujanesau20-hash/bubu-dudu-stick-fighters
@@ -2165,3 +2165,17 @@ Cuarta fase de la app.
 3. **Política de privacidad** simple en una página web (puede ser una página más en GitHub Pages): el juego guarda el avance solo en el celular y el modo en línea conecta dos dispositivos directamente; no se recogen datos personales.
 4. Ficha de la tienda: descripción corta y larga, **capturas** (mín. 2, horizontales), **ícono 512×512** (`iconos/icono-512.png`), gráfico destacado 1024×500, clasificación de contenido (cuestionario) y "Seguridad de los datos".
 5. Subir el `.aab` firmado (artefacto de la sección 43) a la pista de prueba cerrada.
+
+---
+
+## 45. Documentos para seguir sin ayuda y APK de prueba (v1.29)
+
+Quinta fase de la app. Sin cambios de juego.
+
+- **`COMO_ACTUALIZAR.md`**: pasos para Luján: (a) subir un cambio a la web, (b) generar un APK nuevo en GitHub, (c) mandarlo por WhatsApp, (d) instalarlo ("instalar apps de origen desconocido"), (e) volver a una versión anterior; y cómo respaldar y subir la llave de firma.
+- **`RESUMEN_PARA_CHAT.md`**: una pantalla con el juego, sus archivos, las reglas y la lista de **PENDIENTES** por prioridad, para pegar en cualquier chat de IA.
+- **Primer APK construido en GitHub** (ejecución manual, v1.28): `BubuyDudu-v1.28-prueba.apk`, 9,7 MB. Revisado con las herramientas de Android: paquete `com.lujan.bubududu`, `versionCode 128`, Android 8 o más nuevo (minSdk 26, targetSdk 37), `sensorLandscape`, firmado con la llave de depuración fija, 77 archivos del juego dentro (21 hojas de celular, 0 hojas grandes, solo los 3 archivos necesarios de `js/prueba/`, sin `.md` ni `sw.js`).
+- Al subir la etiqueta `v1.29`, GitHub crea la Release con `BubuyDudu-v1.29-prueba.apk`: https://github.com/lujanesau20-hash/bubu-dudu-stick-fighters/releases
+- **Web pública (v1.28) probada** en celular emulado: menú en ~9 s con internet desde GitHub Pages, caché de 74 archivos y, **sin conexión**, menú en 0,4 s y nivel solitario sin errores.
+
+**No probado (no hay celular ni emulador Android en la laptop):** instalar y abrir la app en un celular real, modo inmersivo, muesca, botón atrás nativo, pantalla encendida y una sala en línea desde la app. El botón atrás y el desbloqueo de audio sí se probaron en el navegador simulando la app.
