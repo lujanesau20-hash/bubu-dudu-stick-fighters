@@ -44,6 +44,9 @@ jobs:
 
       - name: Instalar el SDK de Android
         uses: android-actions/setup-android@v3
+        with:
+          # El paquete viejo "tools" ya no existe; Gradle baja solo la plataforma que falte
+          packages: 'platform-tools'
 
       - name: Instalar Capacitor
         run: npm ci --no-audit --no-fund
